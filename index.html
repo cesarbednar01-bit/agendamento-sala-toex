@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agendamento de Sala de Reunião</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <header class="topo">
+        <div class="logo-area">
+            <img src="logo.png" class="logo-img" alt="Logo TOEX">
+        </div>
+
+        <div class="titulo-centro">
+            <h1>Agendamento de Sala</h1>
+            <p>Terminal Paranaguá</p>
+        </div>
+
+        <nav class="menu-topo">
+            <a href="#agendar">Agendar</a>
+            <a href="#agenda">Agenda</a>
+            <a href="#salas">Salas</a>
+
+            <span class="separador"></span>
+
+            <a href="login.html" class="login-icon" title="Login">
+                👤
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-texto">
+                <span class="tag">Sistema interno</span>
+                <h2>Reserve salas de reunião com rapidez e organização</h2>
+                <p>
+                    Controle os horários disponíveis, evite conflitos de agenda e mantenha
+                    todas as reuniões registradas de forma simples e profissional.
+                </p>
+                <a href="#agendar" class="btn-principal">Novo agendamento</a>
+            </div>
+            <div class="carrossel">
+                <div class="slides">
+                    <img src="foto1.jpeg" class="slide ativo">
+                    <img src="foto2.jpeg" class="slide">
+                    <img src="foto3.jpeg" class="slide">
+                    <img src="foto4.jpeg" class="slide">
+                    <img src="foto5.jpeg" class="slide">
+                </div>
+
+                <button class="btn-carrossel anterior" type="button">&#10094;</button>
+                <button class="btn-carrossel proximo" type="button">&#10095;</button>
+
+                <div class="indicadores">
+                    <span class="bolinha ativo"></span>
+                    <span class="bolinha"></span>
+                    <span class="bolinha"></span>
+                    <span class="bolinha"></span>
+                    <span class="bolinha"></span>
+                </div>
+            </div>
+
+
+        </section>
+
+        <section class="container" id="agendar">
+            <div class="titulo-secao">
+                <h2>Novo agendamento</h2>
+                <p>Preencha os dados abaixo para reservar uma sala.</p>
+            </div>
+
+            <form id="formAgendamento" class="form-card">
+                <div class="grid">
+
+                    <div class="campo">
+                        <label for="responsavel">Responsável</label>
+                        <input type="text" id="responsavel" placeholder="Nome do responsável" required />
+                    </div>
+
+                    <div class="campo">
+                        <label for="setor">Setor</label>
+                        <input type="text" id="setor" placeholder="Ex: Operação, ADM, TI" required />
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefone">Telefone</label>
+                        <input type="tel" id="telefone" inputmode="numeric" autocomplete="tel"
+                            placeholder="(41) 99999-9999" maxlength="15" required />
+                    </div>
+
+                    <div class="campo">
+                        <label for="sala">Sala</label>
+                        <select id="sala" required>
+                            <option value="">Selecione</option>
+                            <option>Sala Ligia Bombonatto</option>
+                            <option>Sala 2 Andar</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="data">Data</label>
+                        <input type="date" id="data" required />
+                    </div>
+
+                    <div class="campo">
+                        <label for="inicio">Horário inicial</label>
+                        <input type="time" id="inicio" required />
+                    </div>
+
+                    <div class="campo">
+                        <label for="fim">Horário final</label>
+                        <input type="time" id="fim" required />
+                    </div>
+
+                </div>
+
+                <div class="campo">
+                    <label for="assunto">Assunto da reunião</label>
+                    <textarea id="assunto" rows="3" placeholder="Descreva o assunto da reunião" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-principal">Salvar agendamento</button>
+            </form>
+        </section>
+
+        <section class="container" id="agenda">
+            <div class="titulo-secao linha">
+                <div>
+                    <h2>Agenda de reuniões</h2>
+                    <p>Agendamentos registrados no navegador.</p>
+                </div>
+
+
+                <button class="btn-secundario" id="limparAgenda">Limpar agenda</button>
+            </div>
+
+            <div class="tabela-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Horário</th>
+                            <th>Sala</th>
+                            <th>Responsável</th>
+                            <th>Telefone</th>
+                            <th>Setor</th>
+                            <th>Assunto</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaAgendamentos">
+                        <tr>
+                            <td colspan="8" class="vazio">Nenhum agendamento cadastrado.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="container" id="salas">
+            <div class="titulo-secao">
+                <h2>Salas disponíveis</h2>
+                <p>Ambientes para reuniões internas e alinhamentos operacionais.</p>
+            </div>
+
+            <div class="cards-salas">
+
+                <article>
+                    <span>Sala Ligia Bombonatto</span>
+                    <h3>Reuniões operacionais</h3>
+                    <p>Ideal para alinhamentos de turno e reuniões rápidas.</p>
+                </article>
+
+                <article>
+                    <span>Sala 2 Andar</span>
+                    <h3>Treinamentos</h3>
+                    <p>Espaço para treinamentos, integrações e apresentações.</p>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+
+
+    <footer>
+        <p>© 2026 TOEX Paranaguá - Sistema de Agendamento de Sala</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
