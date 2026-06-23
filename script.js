@@ -1,3 +1,12 @@
+import {
+  db,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  deleteDoc
+} from "./firebase.js";
+
 const form = document.getElementById("formAgendamento");
 const lista = document.getElementById("listaAgendamentos");
 const totalAgendamentos = document.getElementById("totalAgendamentos");
@@ -8,12 +17,50 @@ if (!localStorage.getItem("usuarioLogado")) {
   window.location.href = "login.html";
 }
 
-let agendamentos = JSON.parse(localStorage.getItem("agendamentosSala")) || [];
+let agendamentos = [];
 
-/* SALVAR NO LOCAL STORAGE */
-function salvarLocalStorage() {
-  localStorage.setItem("agendamentosSala", JSON.stringify(agendamentos));
+async function salvarAgendamentoFirebase(agendamento) {
+
+  await addDoc(
+    collection(db, "agendamento"),
+    agendamento
+  );
+
 }
+
+async function carregarAgendamentosFirebase() {
+
+  try {
+
+    const snapshot =
+      await getDocs(
+        collection(db, "agendamento")
+      );
+
+    agendamentos = [];
+
+    snapshot.forEach(docItem => {
+
+      agendamentos.push({
+        id: docItem.id,
+        ...docItem.data()
+      });
+
+    });
+
+    atualizarTabela();
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao carregar agendamentos:",
+      erro
+    );
+
+  }
+
+}
+
 
 /* FORMATAR DATA */
 function formatarData(data) {
@@ -89,50 +136,97 @@ function existeConflito(novo) {
 
 if (form) {
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
     const novoAgendamento = {
-      responsavel: document.getElementById("responsavel").value.trim(),
-      setor: document.getElementById("setor").value.trim(),
-      telefone: document.getElementById("telefone").value.trim(),
-      sala: document.getElementById("sala").value,
-      data: document.getElementById("data").value,
-      inicio: document.getElementById("inicio").value,
-      fim: document.getElementById("fim").value,
-      assunto: document.getElementById("assunto").value.trim(),
+
+      responsavel:
+        document.getElementById("responsavel").value.trim(),
+
+      setor:
+        document.getElementById("setor").value.trim(),
+
+      telefone:
+        document.getElementById("telefone").value.trim(),
+
+      sala:
+        document.getElementById("sala").value,
+
+      data:
+        document.getElementById("data").value,
+
+      inicio:
+        document.getElementById("inicio").value,
+
+      fim:
+        document.getElementById("fim").value,
+
+      assunto:
+        document.getElementById("assunto").value.trim(),
+
       status: "pendente"
+
     };
 
     if (novoAgendamento.inicio >= novoAgendamento.fim) {
-      alert("O horário final precisa ser maior que o horário inicial.");
+
+      alert(
+        "O horário final precisa ser maior que o horário inicial."
+      );
+
       return;
+
     }
 
     if (existeConflito(novoAgendamento)) {
-      alert("Já existe uma solicitação ou agendamento aprovado para essa sala nesse horário.");
+
+      alert(
+        "Já existe uma solicitação ou agendamento aprovado para essa sala nesse horário."
+      );
+
       return;
+
     }
 
-    agendamentos.push(novoAgendamento);
+    try {
 
-    salvarLocalStorage();
-    atualizarTabela();
+      await salvarAgendamentoFirebase(
+        novoAgendamento
+      );
 
-    form.reset();
+      await carregarAgendamentosFirebase();
 
-    alert("Solicitação enviada com sucesso! Aguarde aprovação.");
+      form.reset();
+
+      alert(
+        "Solicitação enviada com sucesso! Aguarde aprovação."
+      );
+
+    } catch (erro) {
+
+      console.error(
+        "Erro ao salvar agendamento:",
+        erro
+      );
+
+      alert(
+        "Erro ao salvar no Firebase."
+      );
+
+    }
 
   });
 
 }
 
+
 /* EXCLUIR AGENDAMENTO */
 function excluirAgendamento(index) {
   if (confirm("Deseja excluir este agendamento?")) {
     agendamentos.splice(index, 1);
-    salvarLocalStorage();
+
     atualizarTabela();
   }
 }
@@ -157,7 +251,7 @@ if (limparAgenda) {
         item => item.status !== "aprovado"
       );
 
-      salvarLocalStorage();
+
       atualizarTabela();
     }
 
@@ -229,7 +323,8 @@ if (slides.length > 0) {
 }
 
 /* INICIALIZAR */
-atualizarTabela();
+/* INICIALIZAR */
+carregarAgendamentosFirebase();
 
 function imprimirRelatorio() {
 
@@ -300,7 +395,7 @@ function imprimirRelatorio() {
     <th>Telefone</th>
     <th>Setor</th>
     <th>Assunto</th>
-    <th>Ação</th>
+    
 </tr>
         </thead>
 
@@ -310,15 +405,16 @@ function imprimirRelatorio() {
   aprovados.forEach(item => {
 
     html += `
-      <tr>
-        <td>${formatarData(item.data)}</td>
-        <td>${item.inicio} às ${item.fim}</td>
-        <td>${item.sala}</td>
-        <td>${item.responsavel}</td>
-        <td>${item.setor}</td>
-        <td>${item.assunto}</td>
-      </tr>
-    `;
+    <tr>
+      <td>${formatarData(item.data)}</td>
+      <td>${item.inicio} às ${item.fim}</td>
+      <td>${item.sala}</td>
+      <td>${item.responsavel}</td>
+      <td>${item.telefone || "-"}</td>
+      <td>${item.setor}</td>
+      <td>${item.assunto}</td>
+    </tr>
+  `;
 
   });
 

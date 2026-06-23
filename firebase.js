@@ -7,16 +7,17 @@ import {
   getDocs,
   doc,
   getDoc,
-  updateDoc
+  updateDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
+  apiKey: "AIzaSyCjXPgcLrAsO_MvEuPTSXC7omosjpKfwac",
   authDomain: "agendamentos-sala.firebaseapp.com",
   projectId: "agendamentos-sala",
   storageBucket: "agendamentos-sala.firebasestorage.app",
   messagingSenderId: "267679819716",
-  appId: "SEU_APP_ID"
+  appId: "1:267679819716:web:4598c07396480065b3a691"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -30,5 +31,6 @@ export {
   getDocs,
   doc,
   getDoc,
-  updateDoc
+  updateDoc,
+  deleteDoc
 };

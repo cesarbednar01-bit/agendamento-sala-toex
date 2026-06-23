@@ -28,7 +28,9 @@
 
       <a href="login.html" class="login-icon">👤</a>
 
-      <button class="btn-logout" onclick="logout()">Sair</button>
+      <button class="btn-logout" onclick="window.location.href='login.html'">
+        Sair
+      </button>
     </nav>
   </header>
 
@@ -43,23 +45,23 @@
 
       <div class="filtro-relatorio">
 
-    <div class="campo-filtro">
-        <label>📅 Data Inicial</label>
-        <input type="date" id="dataInicio">
-    </div>
+        <div class="campo-filtro">
+          <label>📅 Data Inicial</label>
+          <input type="date" id="dataInicio">
+        </div>
 
-    <div class="campo-filtro">
-        <label>📅 Data Final</label>
-        <input type="date" id="dataFim">
-    </div>
+        <div class="campo-filtro">
+          <label>📅 Data Final</label>
+          <input type="date" id="dataFim">
+        </div>
 
-    <button class="btn-imprimir" onclick="imprimirRelatorioCompleto()">
-        🖨️ Gerar Relatório
-    </button>
-
-</div>
+        <button class="btn-imprimir" onclick="imprimirRelatorioCompleto()">
+          🖨️ Gerar Relatório
+        </button>
 
       </div>
+
+    </div>
 
 
     </div>
@@ -89,7 +91,7 @@
 
   </section>
 
-  <script src="aprovacoes.js"></script>
+  <script type="module" src="aprovacoes.js"></script>
 </body>
 
 </html>

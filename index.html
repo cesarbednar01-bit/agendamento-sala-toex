@@ -132,11 +132,21 @@
             <div class="titulo-secao linha">
                 <div>
                     <h2>Agenda de reuniões</h2>
-                    <p>Agendamentos registrados no navegador.</p>
+                    <p>Agendamentos aprovados registrados no sistema.</p>
                 </div>
 
+                <div style="display:flex; gap:10px;">
 
-                <button class="btn-secundario" id="limparAgenda">Limpar agenda</button>
+                    <button class="btn-secundario" onclick="imprimirRelatorio()">
+                        Relatório
+                    </button>
+
+                    <button class="btn-secundario" id="limparAgenda">
+                        Limpar agenda
+                    </button>
+
+                </div>
+
             </div>
 
             <div class="tabela-card">
@@ -193,7 +203,7 @@
         <p>© 2026 TOEX Paranaguá - Sistema de Agendamento de Sala</p>
     </footer>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 
 </html>

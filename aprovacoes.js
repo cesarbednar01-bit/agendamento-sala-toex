@@ -1,7 +1,25 @@
-const perfil =
-localStorage.getItem("perfilUsuario");
+import {
+  db,
+  collection,
+  getDocs,
+  doc,
+  updateDoc
+} from "./firebase.js";
 
-if (perfil !== "admin") {
+
+if (!localStorage.getItem("usuarioLogado")) {
+
+  window.location.href = "login.html";
+
+}
+
+const perfil =
+  localStorage.getItem("perfilUsuario");
+
+if (
+  perfil !== "admin" &&
+  perfil !== "recepcao"
+) {
 
   alert(
     "Você não possui permissão para acessar esta página."
@@ -13,15 +31,9 @@ if (perfil !== "admin") {
 
 const listaPendentes = document.getElementById("listaPendentes");
 
-let agendamentos =
-  JSON.parse(localStorage.getItem("agendamentosSala")) || [];
 
-function salvarLocalStorage() {
-  localStorage.setItem(
-    "agendamentosSala",
-    JSON.stringify(agendamentos)
-  );
-}
+let agendamentos = [];
+
 
 function formatarData(data) {
 
@@ -32,7 +44,52 @@ function formatarData(data) {
   return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
+async function carregarAgendamentosFirebase() {
+
+  try {
+
+    const snapshot =
+      await getDocs(
+        collection(db, "agendamento")
+      );
+
+
+
+    agendamentos = [];
+
+    snapshot.forEach(docItem => {
+
+
+
+      agendamentos.push({
+        id: docItem.id,
+        ...docItem.data()
+      });
+
+    });
+
+    agendamentos.sort((a, b) => {
+      const dataA = new Date(`${a.data}T${a.inicio}`);
+      const dataB = new Date(`${b.data}T${b.inicio}`);
+      return dataA - dataB;
+    });
+
+    carregarPendentes();
+
+  } catch (erro) {
+
+    console.error(
+      "Erro Firebase:",
+      erro
+    );
+
+  }
+
+}
+
 function carregarPendentes() {
+
+  if (!listaPendentes) return;
 
   listaPendentes.innerHTML = "";
 
@@ -43,12 +100,12 @@ function carregarPendentes() {
   if (pendentes.length === 0) {
 
     listaPendentes.innerHTML = `
-  <tr>
-    <td colspan="8" class="vazio">
-      Nenhum agendamento pendente.
-    </td>
-  </tr>
-`;
+      <tr>
+        <td colspan="8" class="vazio">
+          Nenhum agendamento pendente.
+        </td>
+      </tr>
+    `;
 
     return;
 
@@ -56,37 +113,39 @@ function carregarPendentes() {
 
   pendentes.forEach((item) => {
 
-    const indexOriginal = agendamentos.indexOf(item);
+    const indexOriginal =
+      agendamentos.indexOf(item);
 
-    const tr = document.createElement("tr");
+    const tr =
+      document.createElement("tr");
 
     tr.innerHTML = `
-  <td>${formatarData(item.data)}</td>
-  <td>${item.inicio} às ${item.fim}</td>
-  <td>${item.sala}</td>
-  <td>${item.responsavel}</td>
-  <td>${item.telefone || "-"}</td>
-  <td>${item.setor}</td>
-  <td>${item.assunto}</td>
+      <td>${formatarData(item.data)}</td>
+      <td>${item.inicio} às ${item.fim}</td>
+      <td>${item.sala}</td>
+      <td>${item.responsavel}</td>
+      <td>${item.telefone || "-"}</td>
+      <td>${item.setor}</td>
+      <td>${item.assunto}</td>
 
-  <td>
-    <div class="acoes">
+      <td>
+        <div class="acoes">
 
-      <button
-        class="btn-aprovar"
-        onclick="aprovarAgendamento(${indexOriginal})">
-        Aprovar
-      </button>
+          <button
+            class="btn-aprovar"
+            onclick="aprovarAgendamento(${indexOriginal})">
+            Aprovar
+          </button>
 
-      <button
-        class="btn-reprovar"
-        onclick="reprovarAgendamento(${indexOriginal})">
-        Reprovar
-      </button>
+          <button
+            class="btn-reprovar"
+            onclick="reprovarAgendamento(${indexOriginal})">
+            Reprovar
+          </button>
 
-    </div>
-  </td>
-`;
+        </div>
+      </td>
+    `;
 
     listaPendentes.appendChild(tr);
 
@@ -94,19 +153,27 @@ function carregarPendentes() {
 
 }
 
+async function aprovarAgendamento(index) {
 
-function aprovarAgendamento(index) {
+  try {
 
-  agendamentos[index].status = "aprovado";
+    await updateDoc(
+      doc(
+        db,
+        "agendamento",
+        agendamentos[index].id
+      ),
+      {
+        status: "aprovado"
+      }
+    );
 
-  salvarLocalStorage();
+    const telefone = agendamentos[index].telefone;
 
-  const telefone = agendamentos[index].telefone;
+    if (telefone) {
 
-  if (telefone) {
-
-    const mensagem =
-      `Olá ${agendamentos[index].responsavel},
+      const mensagem =
+        `Olá ${agendamentos[index].responsavel},
 
 Seu agendamento da ${agendamentos[index].sala} foi APROVADO com sucesso.
 
@@ -117,40 +184,73 @@ A reunião está confirmada.
 
 TOEX - Terminal Paranaguá`;
 
-    const linkWhatsapp =
-      `https://wa.me/55${telefone.replace(/\D/g, "")}?text=${encodeURIComponent(mensagem)}`;
+      const numeroLimpo =
+        telefone.replace(/\D/g, "");
 
-    window.open(linkWhatsapp, "_blank");
+      const linkWhatsapp =
+        `https://wa.me/55${numeroLimpo}?text=${encodeURIComponent(mensagem)}`;
+
+      window.open(linkWhatsapp, "_blank");
+    }
+
+    await carregarAgendamentosFirebase();
+
+    alert("Agendamento aprovado com sucesso!");
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao aprovar agendamento:",
+      erro
+    );
+
+    alert(
+      "Erro ao aprovar o agendamento."
+    );
+
   }
-
-  carregarPendentes();
-
-  alert("Agendamento aprovado com sucesso!");
 
 }
 
-function reprovarAgendamento(index) {
+async function reprovarAgendamento(index) {
 
-  const motivo = prompt("Informe o motivo da reprovação:");
+  const motivo = prompt(
+    "Informe o motivo da reprovação:"
+  );
 
   if (!motivo || motivo.trim() === "") {
-    alert("É obrigatório informar uma justificativa.");
+
+    alert(
+      "É obrigatório informar uma justificativa."
+    );
+
     return;
+
   }
 
-  agendamentos[index].status = "reprovado";
-  agendamentos[index].motivo = motivo;
+  try {
 
-  salvarLocalStorage();
+    await updateDoc(
+      doc(
+        db,
+        "agendamento",
+        agendamentos[index].id
+      ),
+      {
+        status: "reprovado",
+        motivo: motivo
+      }
+    );
 
-  const telefone = agendamentos[index].telefone;
+    const telefone =
+      agendamentos[index].telefone;
 
-  if (telefone) {
+    if (telefone) {
 
-    const mensagem =
-`Olá ${agendamentos[index].responsavel},
+      const mensagem =
+        `Olá ${agendamentos[index].responsavel},
 
-Seu agendamento da ${agendamentos[index].sala} foi REPROVADO. 
+Seu agendamento da ${agendamentos[index].sala} foi REPROVADO.
 
 Data: ${formatarData(agendamentos[index].data)}
 Horário: ${agendamentos[index].inicio} às ${agendamentos[index].fim}
@@ -160,31 +260,49 @@ ${motivo}
 
 TOEX - Terminal Paranaguá`;
 
-    const numeroLimpo = telefone.replace(/\D/g, "");
+      const numeroLimpo =
+        telefone.replace(/\D/g, "");
 
-    const linkWhatsapp =
-`https://wa.me/55${numeroLimpo}?text=${encodeURIComponent(mensagem)}`;
+      const linkWhatsapp =
+        `https://wa.me/55${numeroLimpo}?text=${encodeURIComponent(mensagem)}`;
 
-    console.log("Telefone:", numeroLimpo);
-    console.log("Link:", linkWhatsapp);
+      window.open(
+        linkWhatsapp,
+        "_blank"
+      );
 
-    window.location.href = linkWhatsapp;
-  } else {
-    alert("Telefone não encontrado para envio do WhatsApp.");
+    }
+
+    await carregarAgendamentosFirebase();
+
+    alert(
+      "Agendamento reprovado com sucesso!"
+    );
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao reprovar agendamento:",
+      erro
+    );
+
+    alert(
+      "Erro ao reprovar o agendamento."
+    );
+
   }
 
-  carregarPendentes();
-
-  alert("Agendamento reprovado com sucesso!");
-
 }
+
+
+
 function imprimirRelatorioCompleto() {
 
   const dataInicio =
-    document.getElementById("dataInicio").value;
+    document.getElementById("dataInicio")?.value || "";
 
   const dataFim =
-    document.getElementById("dataFim").value;
+    document.getElementById("dataFim")?.value || "";
 
   let aprovados = agendamentos.filter(
     item => item.status === "aprovado"
@@ -372,6 +490,14 @@ function imprimirRelatorioCompleto() {
 
 }
 
-  
 
-  carregarPendentes();
+
+carregarAgendamentosFirebase();
+window.aprovarAgendamento =
+  aprovarAgendamento;
+
+window.reprovarAgendamento =
+  reprovarAgendamento;
+
+window.imprimirRelatorioCompleto =
+  imprimirRelatorioCompleto;
