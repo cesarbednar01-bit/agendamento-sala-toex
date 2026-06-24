@@ -12,10 +12,7 @@ const lista = document.getElementById("listaAgendamentos");
 const totalAgendamentos = document.getElementById("totalAgendamentos");
 const limparAgenda = document.getElementById("limparAgenda");
 
-/* BLOQUEAR ACESSO SEM LOGIN */
-if (!localStorage.getItem("usuarioLogado")) {
-  window.location.href = "login.html";
-}
+
 
 let agendamentos = [];
 
