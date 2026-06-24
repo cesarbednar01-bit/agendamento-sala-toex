@@ -245,6 +245,9 @@ async function reprovarAgendamento(index) {
     const telefone =
       agendamentos[index].telefone;
 
+    console.log("Telefone:", telefone);
+    console.log("Motivo:", motivo);
+
     if (telefone) {
 
       const mensagem =
@@ -266,10 +269,9 @@ TOEX - Terminal Paranaguá`;
       const linkWhatsapp =
         `https://wa.me/55${numeroLimpo}?text=${encodeURIComponent(mensagem)}`;
 
-      window.open(
-        linkWhatsapp,
-        "_blank"
-      );
+      console.log("Link WhatsApp:", linkWhatsapp);
+
+      window.location.href = linkWhatsapp;
 
     }
 

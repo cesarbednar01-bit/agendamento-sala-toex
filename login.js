@@ -1,6 +1,6 @@
 const formLogin = document.getElementById("formLogin");
 
-formLogin.addEventListener("submit", function(event) {
+formLogin.addEventListener("submit", function (event) {
 
   event.preventDefault();
 
@@ -44,17 +44,9 @@ formLogin.addEventListener("submit", function(event) {
       usuarioEncontrado.perfil
     );
 
-    if (usuarioEncontrado.perfil === "admin") {
-
-      window.location.href =
-        "aprovacoes.html";
-
-    } else {
-
-      window.location.href =
-        "index.html";
-
-    }
+    // Admin e Recepção vão para Aprovações
+    window.location.href =
+      "aprovacoes.html";
 
   } else {
 

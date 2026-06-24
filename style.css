@@ -219,10 +219,10 @@ body {
 
 .titulo-secao.linha{
     display:flex;
-    justify-content:space-between;
-    align-items:flex-end;
-    gap:20px;
-    flex-wrap:wrap;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:10px;
 }
 
 /* CARDS */
@@ -527,6 +527,29 @@ footer {
   background: #dc2626;
   border-color: #dc2626;
 }
+
+.btn-excluir {
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-excluir:hover {
+  background: #b91c1c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+}
+
+.btn-excluir:active {
+  transform: translateY(0);
+}
+
 
 /* AÇÕES APROVAÇÃO */
 

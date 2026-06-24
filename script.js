@@ -104,8 +104,8 @@ function atualizarTabela() {
   <td>${item.assunto}</td>
   <td>
     <button class="btn-excluir" onclick="excluirAgendamento(${indexOriginal})">
-      Excluir
-    </button>
+      🗑️ Excluir
+</button>
   </td>
 `;
 
@@ -223,41 +223,48 @@ if (form) {
 
 
 /* EXCLUIR AGENDAMENTO */
-function excluirAgendamento(index) {
-  if (confirm("Deseja excluir este agendamento?")) {
-    agendamentos.splice(index, 1);
 
-    atualizarTabela();
+async function excluirAgendamento(index) {
+
+  if (!confirm(
+    "Deseja excluir este agendamento?"
+  )) {
+    return;
   }
+
+  try {
+
+    await deleteDoc(
+      doc(
+        db,
+        "agendamento",
+        agendamentos[index].id
+      )
+    );
+
+    await carregarAgendamentosFirebase();
+
+    alert(
+      "Agendamento excluído com sucesso!"
+    );
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao excluir agendamento:",
+      erro
+    );
+
+    alert(
+      "Erro ao excluir agendamento."
+    );
+
+  }
+
 }
 
 /* LIMPAR AGENDA - LIMPA SOMENTE APROVADOS */
-if (limparAgenda) {
 
-  limparAgenda.addEventListener("click", () => {
-
-    const aprovados = agendamentos.filter(
-      item => item.status === "aprovado"
-    );
-
-    if (aprovados.length === 0) {
-      alert("Não existem agendamentos aprovados para limpar.");
-      return;
-    }
-
-    if (confirm("Deseja limpar todos os agendamentos aprovados?")) {
-
-      agendamentos = agendamentos.filter(
-        item => item.status !== "aprovado"
-      );
-
-
-      atualizarTabela();
-    }
-
-  });
-
-}
 
 /* CARROSSEL DE FOTOS */
 let slideAtual = 0;
@@ -326,120 +333,7 @@ if (slides.length > 0) {
 /* INICIALIZAR */
 carregarAgendamentosFirebase();
 
-function imprimirRelatorio() {
 
-  const aprovados = agendamentos.filter(
-    item => item.status === "aprovado"
-  );
-
-  if (aprovados.length === 0) {
-    alert("Não existem agendamentos aprovados.");
-    return;
-  }
-
-  let html = `
-    <html>
-    <head>
-      <title>Relatório de Agendamentos</title>
-
-      <style>
-
-        body{
-          font-family: Arial;
-          padding:30px;
-        }
-
-        h1{
-          text-align:center;
-          color:#003b71;
-        }
-
-        table{
-          width:100%;
-          border-collapse:collapse;
-          margin-top:20px;
-        }
-
-        th,td{
-          border:1px solid #ddd;
-          padding:10px;
-          text-align:left;
-        }
-
-        th{
-          background:#003b71;
-          color:white;
-        }
-
-      </style>
-
-    </head>
-
-    <body>
-
-      <h1>Relatório de Agendamentos Aprovados</h1>
-
-      <p>
-        Gerado em:
-        ${new Date().toLocaleString()}
-      </p>
-
-      <table>
-
-        <thead>
-          <tr>
-    <th>Data</th>
-    <th>Horário</th>
-    <th>Sala</th>
-    <th>Responsável</th>
-    <th>Telefone</th>
-    <th>Setor</th>
-    <th>Assunto</th>
-    
-</tr>
-        </thead>
-
-        <tbody>
-  `;
-
-  aprovados.forEach(item => {
-
-    html += `
-    <tr>
-      <td>${formatarData(item.data)}</td>
-      <td>${item.inicio} às ${item.fim}</td>
-      <td>${item.sala}</td>
-      <td>${item.responsavel}</td>
-      <td>${item.telefone || "-"}</td>
-      <td>${item.setor}</td>
-      <td>${item.assunto}</td>
-    </tr>
-  `;
-
-  });
-
-  html += `
-        </tbody>
-
-      </table>
-
-      <script>
-        window.onload = function(){
-          window.print();
-        }
-      <\/script>
-
-    </body>
-    </html>
-  `;
-
-  const win = window.open("", "_blank");
-
-  win.document.write(html);
-
-  win.document.close();
-
-}
 
 const campoTelefone = document.getElementById("telefone");
 
@@ -488,5 +382,5 @@ if (campoTelefone) {
 }
 
 
-window.imprimirRelatorio = imprimirRelatorio;
+
 window.excluirAgendamento = excluirAgendamento;
